@@ -15,15 +15,16 @@
 module _04_pc#(parameter ADDR_WIDTH = 32)(
   input logic clk,
   input logic reset,
+  input logic pc_en,
   output logic[ADDR_WIDTH-1:0] pc
 );
 
 localparam logic[ADDR_WIDTH-1:0] RESET_ADDR = 32'h0000_0000;
 
-always_ff @(posedge clk) begin
-  if(reset)
+always_ff @(posedge clk or negedge rst) begin
+  if(!reset)
       pc <= RESET_ADDR;
-  else 
+  else if(pc_en)
       pc <= pc+4;
 end
 endmodule
