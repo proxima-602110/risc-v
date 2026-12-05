@@ -1,4 +1,4 @@
-module _07_control_unit#(parameter F_CLK = 27_000_000, parameter REG_COUNT = 32, parameter DATA_WIDTH = 32, parameter INSTR_COUNT = 10, parameter INSTR_WIDTH = 32,parametet REGISTER_ADDR_WIDTH = $clog2(REG_COUNT), parameter ADDR_WIDTH = 32)(
+module _07_control_unit#(parameter F_CLK = 27_000_000, parameter REG_COUNT = 32, parameter DATA_WIDTH = 32, parameter INSTR_COUNT = 10, parameter INSTR_WIDTH = 32,parameter REG_ADDR_WIDTH = $clog2(REG_COUNT), parameter ADDR_WIDTH = 32)(
     input logic clk,
     input logic rst,
     output logic[DATA_WIDTH-1:0] data_out
@@ -34,7 +34,7 @@ logic[REG_ADDR_WIDTH-1:0] rs2_sel;
 
 _02_regfile REGFILE_U0(.clk(clk),.rs1_sel(rs1_sel),.rs2_sel(rs2_sel),.data(wb_data),.addr_dst(rd),.wr_enable(wr_enable),.out_1(out_1),.out_2(out_2));
 _03_alu ALU_U1(.src_1(out_1),.src_2(out_2),.alu_ctrl(alu_ctrl),.alu_result(wb_data));
-_04_pc PROGRAM_COUNTER_U2(.clk(clk),.reset(rst),.pc(pc));
+_04_pc PROGRAM_COUNTER_U2(.clk(clk),.reset(rst),.pc_en(pc_en),.pc(pc));
 _06_decoder DECODER_U3(.instruction_data(instruction),.alu_ctrl(alu_ctrl),.rd(rd),.rs1_sel(rs1_sel),.rs2_sel(rs2_sel));
 
 
