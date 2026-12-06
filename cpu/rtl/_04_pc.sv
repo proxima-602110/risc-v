@@ -21,7 +21,7 @@ module _04_pc#(parameter ADDR_WIDTH = 32)(
 
 localparam logic[ADDR_WIDTH-1:0] RESET_ADDR = 32'h0000_0000;
 
-always_ff @(posedge clk or negedge rst) begin
+always_ff @(posedge clk or negedge reset) begin
   if(!reset)
       pc <= RESET_ADDR;
   else if(pc_en)

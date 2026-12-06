@@ -1,14 +1,15 @@
-/*Each instruction is of 32-bits. The last  bits determine the type of instruction i.e. it is the opcode.
-  R-type instruction: All R-type instructions have the same opcode. Information on which R-type instruction comes from function codes.
+/*Each instruction_data is of 32-bits. The last  bits determine the type of instruction_data i.e. it is the opcode.
+  R-type instruction_data: All R-type instructions have the same opcode. Information on which R-type instruction_data comes from function codes.
   bits 0-6 : opcode, bits , bit 12-14 : func3, bits 25-31 : func7, destination reg (rd) : bits 7-11, bits 15-19 : src1, bits 20-24 : src2
  */
  
- module decoder#(parameter INSTR_WIDTH = 32)(
-	input logic[INSTR_WIDTH-1:0] instruction,
+ module _06_decoder#(parameter INSTR_WIDTH = 32,
+ 					 parameter ADDR_WIDTH = 32)(
+	input logic[INSTR_WIDTH-1:0] instruction_data,
     output logic[3:0] alu_ctrl,
-    output logic[4:0] rd,
-    output logic[4:0] rs1_sel,
-    output logic[4:0] rs2_sel
+    output logic[$clog2(ADDR_WIDTH)-1:0] rd,
+    output logic[$clog2(ADDR_WIDTH)-1:0] rs1_sel,
+    output logic[$clog2(ADDR_WIDTH)-1:0] rs2_sel
 );
 
 typedef enum logic [3:0] {
@@ -30,14 +31,14 @@ logic[2:0] func3;
 logic[6:0] func7;
 
 
-localparam logic[6:0] rtype_opcode = 7'b0010011;
+localparam logic[6:0] rtype_opcode = 7'b0110011;
 
-assign opcode = instruction[6:0];
-assign func3 = instruction[14:12];
-assign func7 = instruction[31:25];
-assign rd = instruction[11:7];
-assign rs1_sel = instruction[19:15];
-assign rs2_sel = instruction[24:20];
+assign opcode = instruction_data[6:0];
+assign func3 = instruction_data[14:12];
+assign func7 = instruction_data[31:25];
+assign rd = instruction_data[11:7];
+assign rs1_sel = instruction_data[19:15];
+assign rs2_sel = instruction_data[24:20];
 
 
 always_comb begin

@@ -33,7 +33,6 @@ initial begin
 
             if(DUT.REGFILE_U0.registers_isa[prev_rd] == result_prev_clk) begin 
                 $display("Writeback success for data %h at write address %h",result_prev_clk, DUT.rd);
-                err = '0;
             end else begin
                 $display("Writeback failed for data %h at write address %h",result_prev_clk, DUT.rd);
                 err = err + 1;

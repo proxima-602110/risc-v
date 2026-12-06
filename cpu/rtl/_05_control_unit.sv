@@ -1,4 +1,8 @@
-module _07_control_unit#(parameter F_CLK = 27_000_000, parameter REG_COUNT = 32, parameter DATA_WIDTH = 32, parameter INSTR_COUNT = 10, parameter INSTR_WIDTH = 32,parameter REG_ADDR_WIDTH = $clog2(REG_COUNT), parameter ADDR_WIDTH = 32)(
+module _05_control_unit#(parameter REG_COUNT = 32, 
+                         parameter DATA_WIDTH = 32, 
+                         parameter INSTR_WIDTH = 32,
+                         parameter REG_ADDR_WIDTH = $clog2(REG_COUNT), 
+                         parameter ADDR_WIDTH = 32)(
     input logic clk,
     input logic rst,
     output logic[DATA_WIDTH-1:0] data_out
@@ -12,37 +16,36 @@ typedef enum logic {
 
 state_t p_state, n_state;
 
-localparam INSTR_ENTRIES = 32;
-//Register file signals
+//Control unit signals
+logic[3:0] alu_ctrl;
 logic wr_enable;
+logic pc_en;
+
+//Register file signals
 logic[DATA_WIDTH-1:0] out_1;
 logic[DATA_WIDTH-1:0] out_2;
 
 //PC Signals
-logic pc_en;
 logic[ADDR_WIDTH-1:0] pc;
 
 //ALU Signals
 logic[DATA_WIDTH-1:0] wb_data; //Writeback data
 
-//Decoder signals
+//Instruction memory signals
 logic[INSTR_WIDTH-1:0] instruction;
-logic[3:0] alu_ctrl;
+
+//Decoder signals
 logic[REG_ADDR_WIDTH-1:0] rd;
 logic[REG_ADDR_WIDTH-1:0] rs1_sel;
 logic[REG_ADDR_WIDTH-1:0] rs2_sel;
 
+
 _02_regfile REGFILE_U0(.clk(clk),.rs1_sel(rs1_sel),.rs2_sel(rs2_sel),.data(wb_data),.addr_dst(rd),.wr_enable(wr_enable),.out_1(out_1),.out_2(out_2));
 _03_alu ALU_U1(.src_1(out_1),.src_2(out_2),.alu_ctrl(alu_ctrl),.alu_result(wb_data));
 _04_pc PROGRAM_COUNTER_U2(.clk(clk),.reset(rst),.pc_en(pc_en),.pc(pc));
+_05_imem PROGRAM_MEMORY_U4(.pc_address(pc),.instruction((instruction)))
 _06_decoder DECODER_U3(.instruction_data(instruction),.alu_ctrl(alu_ctrl),.rd(rd),.rs1_sel(rs1_sel),.rs2_sel(rs2_sel));
 
-
-logic[INSTR_WIDTH-1:0] instructions[0:INSTR_ENTRIES-1];
-
-initial begin
-    $readmemh("instructions.hex",instructions);
-end
 
 always_ff @(posedge clk or negedge rst) begin
   if(!rst) begin
@@ -69,18 +72,5 @@ end
 
 assign wr_enable = (p_state == STATE_WRITEBACK);
 assign pc_en = (p_state == STATE_FETCH_DECODE);
-
-always_ff @(posedge clk or negedge rst) begin
-  if(!rst)
-    instruction <= '0;
-  else begin
-    case(p_state)
-      STATE_FETCH_DECODE : begin
-        instruction <= instructions[pc >> 2];
-      end
-    endcase
-  end
-end
-
 assign data_out = wb_data;
 endmodule
