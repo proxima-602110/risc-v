@@ -5,7 +5,10 @@ module _05_control_unit#(parameter REG_COUNT = 32,
                          parameter ADDR_WIDTH = 32)(
     input logic clk,
     input logic rst,
-    output logic[DATA_WIDTH-1:0] data_out
+    output logic[3:0] alu_ctrl,
+    output logic wr_enable, //For register file
+    output logic pc_en,
+    output logic imem_rd_en //For program memory  
 );
 
 //FSM States for fetch-decode and writeback
@@ -15,36 +18,6 @@ typedef enum logic {
   } state_t;
 
 state_t p_state, n_state;
-
-//Control unit signals
-logic[3:0] alu_ctrl;
-logic wr_enable;
-logic pc_en;
-
-//Register file signals
-logic[DATA_WIDTH-1:0] out_1;
-logic[DATA_WIDTH-1:0] out_2;
-
-//PC Signals
-logic[ADDR_WIDTH-1:0] pc;
-
-//ALU Signals
-logic[DATA_WIDTH-1:0] wb_data; //Writeback data
-
-//Instruction memory signals
-logic[INSTR_WIDTH-1:0] instruction;
-
-//Decoder signals
-logic[REG_ADDR_WIDTH-1:0] rd;
-logic[REG_ADDR_WIDTH-1:0] rs1_sel;
-logic[REG_ADDR_WIDTH-1:0] rs2_sel;
-
-
-_02_regfile REGFILE_U0(.clk(clk),.rs1_sel(rs1_sel),.rs2_sel(rs2_sel),.data(wb_data),.addr_dst(rd),.wr_enable(wr_enable),.out_1(out_1),.out_2(out_2));
-_03_alu ALU_U1(.src_1(out_1),.src_2(out_2),.alu_ctrl(alu_ctrl),.alu_result(wb_data));
-_04_pc PROGRAM_COUNTER_U2(.clk(clk),.reset(rst),.pc_en(pc_en),.pc(pc));
-_06_decoder DECODER_U3(.instruction_data(instruction),.alu_ctrl(alu_ctrl),.rd(rd),.rs1_sel(rs1_sel),.rs2_sel(rs2_sel));
-_07_imem PROGRAM_MEMORY_U4(.pc_address(pc),.instruction((instruction)));
 
 always_ff @(posedge clk or negedge rst) begin
   if(!rst) begin
@@ -71,5 +44,6 @@ end
 
 assign wr_enable = (p_state == STATE_WRITEBACK);
 assign pc_en = (p_state == STATE_FETCH_DECODE);
-assign data_out = wb_data;
+assign imem_rd_en = (p_state == STATE_FETCH_DECODE);
+
 endmodule

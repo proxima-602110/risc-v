@@ -4,12 +4,13 @@
  */
  
  module _06_decoder#(parameter INSTR_WIDTH = 32,
- 					 parameter ADDR_WIDTH = 32)(
+					 parameter REG_COUNT = 32,
+ 					 parameter REG_ADDR_WIDTH = $clog2(REG_COUNT))(
 	input logic[INSTR_WIDTH-1:0] instruction_data,
     output logic[3:0] alu_ctrl,
-    output logic[$clog2(ADDR_WIDTH)-1:0] rd,
-    output logic[$clog2(ADDR_WIDTH)-1:0] rs1_sel,
-    output logic[$clog2(ADDR_WIDTH)-1:0] rs2_sel
+    output logic[REG_ADDR_WIDTH-1:0] rd,
+    output logic[REG_ADDR_WIDTH-1:0] rs1_sel,
+    output logic[REG_ADDR_WIDTH-1:0] rs2_sel
 );
 
 typedef enum logic [3:0] {
