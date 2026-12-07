@@ -43,9 +43,8 @@ logic[REG_ADDR_WIDTH-1:0] rs2_sel;
 _02_regfile REGFILE_U0(.clk(clk),.rs1_sel(rs1_sel),.rs2_sel(rs2_sel),.data(wb_data),.addr_dst(rd),.wr_enable(wr_enable),.out_1(out_1),.out_2(out_2));
 _03_alu ALU_U1(.src_1(out_1),.src_2(out_2),.alu_ctrl(alu_ctrl),.alu_result(wb_data));
 _04_pc PROGRAM_COUNTER_U2(.clk(clk),.reset(rst),.pc_en(pc_en),.pc(pc));
-_05_imem PROGRAM_MEMORY_U4(.pc_address(pc),.instruction((instruction)))
 _06_decoder DECODER_U3(.instruction_data(instruction),.alu_ctrl(alu_ctrl),.rd(rd),.rs1_sel(rs1_sel),.rs2_sel(rs2_sel));
-
+_07_imem PROGRAM_MEMORY_U4(.pc_address(pc),.instruction((instruction)));
 
 always_ff @(posedge clk or negedge rst) begin
   if(!rst) begin

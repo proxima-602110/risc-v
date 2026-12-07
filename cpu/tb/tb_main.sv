@@ -8,7 +8,7 @@ logic[DATA_WIDTH-1:0] result_prev_clk;
 logic[$clog2(N)-1:0] prev_rd;
 logic[$clog2(N)-1:0] err = '0;
 
-_07_control_unit DUT(.clk(clk),.rst(rst),.data_out(data_out));
+_05_control_unit DUT(.clk(clk),.rst(rst),.data_out(data_out));
 
 always #5 begin
     clk = ~clk;
