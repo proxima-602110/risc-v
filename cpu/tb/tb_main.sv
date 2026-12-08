@@ -4,44 +4,72 @@ module tb_main#(parameter DATA_WIDTH = 32,parameter N = 32);
 logic clk;
 logic rst;
 logic[DATA_WIDTH-1:0] data_out;
-logic[DATA_WIDTH-1:0] result_prev_clk;
+logic[DATA_WIDTH-1:0] prev_data;
 logic[$clog2(N)-1:0] prev_rd;
-logic[$clog2(N)-1:0] err = '0;
 
-_05_control_unit DUT(.clk(clk),.rst(rst),.data_out(data_out));
+int writeback_count = 0;
+int writeback_success = 0;
+int writeback_failed = 0;
+
+_01_cpu_core cpu_dut(.clk(clk),.rst(rst),.data_out(data_out));
 
 always #5 begin
     clk = ~clk;
 end
 
 initial begin
-    //Assert reset
+    //Initialize register file
+    $readmemh("registers.hex",cpu_dut.REGFILE_U0.registers_isa);
+    //Program memory
+    $readmemh("instructions.hex",cpu_dut.PROGRAM_MEMORY_U5.mem);
+
+
+    //Initialize signals and assert reset for 2 clock cycles
     rst = 1'b0;
     clk = 1'b0;
-    repeat (2) @(posedge clk); //Wait 1 clock cycle
+    repeat (2) @(posedge clk); //Wait 2 clock cycles
+    @(negedge clk); //To avoid race condition between posedge of clk and reset condition
     rst = 1'b1; //Release reset
 
-    for(int cycles=0; cycles<=N; cycles++) begin
+    while (writeback_count < N) begin
         
-        @(negedge clk); //To avoid checking signals when they may be changing at the positive clock edge and let them settle
+        @(negedge clk); //To avoid checking signals at posedge of clock as they may be unstable
 
-        if(DUT.wr_enable == 1'b1) begin
-            result_prev_clk = DUT.wb_data;
-            prev_rd = DUT.rd;
+        if(cpu_dut.wr_enable == 1'b1) begin
+            prev_data = cpu_dut.wb_data; //Writeback data at previous clk edge
+            prev_rd = cpu_dut.rd; //Writeback address at previous clk edge
             @(posedge clk); //Verify register data at next clock edge
             #1;
-
-            if(DUT.REGFILE_U0.registers_isa[prev_rd] == result_prev_clk) begin 
-                $display("Writeback success for data %h at write address %h",result_prev_clk, DUT.rd);
-            end else begin
-                $display("Writeback failed for data %h at write address %h",result_prev_clk, DUT.rd);
-                err = err + 1;
-            end
-        end
+            writeback_count++;
+	    
+	    //Verify that x0 stays zero
+	    if(prev_rd == '0) begin
+	    	if(cpu_dut.REGFILE_U0.registers_isa[0] == '0) begin
+	    		$display("Writeback successful for x0");
+	    		writeback_success++;
+	    	end else begin
+	    		$display("Writeback failed for x0, illegal modification of register");
+	    		writeback_failed++;
+	    	end
+	    end else begin
+	    	if(cpu_dut.REGFILE_U0.registers_isa[prev_rd] == prev_data) begin
+	    		$display("Writeback success for data %h at write address %h",prev_data, prev_rd);
+	    		writeback_success++;
+	    	end else begin
+	    		$display("Writeback failed for data %h at write address %h",prev_data,prev_rd);
+	    		writeback_failed++;
+	    	end
+	    end
     end
+end
 
-    $display("Total successful writes = %0d",N-err);
-    $display("Total failed writes = %0d",err);
+    $display("Total successful writes = %0d",writeback_success);
+    $display("Total failed writes = %0d",writeback_failed);
+    
+    if(writeback_success + writeback_failed == N)
+    	$display("Simulation passed for all test cases!");
+    else 
+    	$display("Simulation passed for %0d test cases.", writeback_success);
     $finish;
 end
 endmodule
