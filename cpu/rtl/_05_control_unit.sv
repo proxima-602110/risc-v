@@ -5,7 +5,6 @@ module _05_control_unit#(parameter REG_COUNT = 32,
                          parameter ADDR_WIDTH = 32)(
     input logic clk,
     input logic rst,
-    output logic[3:0] alu_ctrl,
     output logic wr_enable, //For register file
     output logic pc_en,
     output logic imem_rd_en //For program memory  

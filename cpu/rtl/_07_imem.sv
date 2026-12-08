@@ -11,6 +11,10 @@ module _07_imem#(parameter INSTR_WIDTH = 32, parameter IMEM_DEPTH = 1024, parame
 
 logic[INSTR_WIDTH-1:0] mem[0:IMEM_DEPTH-1]; //1024 locations x 32-bit bus width = 4 KiB
 
+initial begin
+    $readmemh("instructions.hex",mem);
+end
+
 //Read port logic (Asynchronous)
 always_comb begin
     instruction = '0;

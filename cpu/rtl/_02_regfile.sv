@@ -12,6 +12,9 @@ module _02_regfile#(parameter DATA_WIDTH = 32,
 
 logic[DATA_WIDTH-1:0] registers_isa[0:REG_COUNT-1];
 
+initial begin
+    $readmemh("registers.hex",registers_isa);
+end
 //Writing into registers is a sequential process and occurs at every positive edge of the clock    
 always_ff @(posedge clk) begin
    if(wr_enable && (addr_dst != '0)) //Prevents writes to register x0 

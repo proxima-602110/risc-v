@@ -7,11 +7,12 @@
 					 parameter REG_COUNT = 32,
  					 parameter REG_ADDR_WIDTH = $clog2(REG_COUNT))(
 	input logic[INSTR_WIDTH-1:0] instruction_data,
-    output logic[3:0] alu_ctrl,
+	output logic[3:0] alu_ctrl,
     output logic[REG_ADDR_WIDTH-1:0] rd,
     output logic[REG_ADDR_WIDTH-1:0] rs1_sel,
     output logic[REG_ADDR_WIDTH-1:0] rs2_sel
 );
+
 
 typedef enum logic [3:0] {
     opr_add = 4'd0,
@@ -25,7 +26,6 @@ typedef enum logic [3:0] {
     opr_slt = 4'd8,
     opr_sltu = 4'd9
 } alu_opc_t;
-
 
 logic[6:0] opcode;
 logic[2:0] func3;
